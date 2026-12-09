@@ -1,4 +1,4 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from .models import Choice, Course, Enrollment, Question, Submission
 
 
@@ -10,26 +10,25 @@ def submit(request, course_id):
     for choice_id in selected_ids:
         choice = get_object_or_404(Choice, pk=choice_id)
         submission.choices.add(choice)
-    return render(
-        request,
-        'onlinecourse/exam_result.html',
-        {'course': course, 'submission': submission},
-    )
+    return redirect('onlinecourse:show_exam_result', course_id=course.id, submission_id=submission.id)
 
 
 def show_exam_result(request, course_id, submission_id):
     course = get_object_or_404(Course, pk=course_id)
     submission = get_object_or_404(Submission, pk=submission_id)
-    total_score = sum(
-        choice.question.grade
-        for choice in submission.choices.all()
-        if choice.is_correct
-    )
-    max_score = sum(question.grade for question in course.questions.all())
+    selected_ids = list(submission.choices.values_list('id', flat=True))
+    total_score = 0
+    max_score = 0
+    for question in course.questions.all():
+        max_score += question.grade
+        if question.is_get_score(selected_ids):
+            total_score += question.grade
     context = {
         'course': course,
         'submission': submission,
+        'selected_ids': selected_ids,
         'score': total_score,
+        'grade': total_score,
         'max_score': max_score,
     }
-    return render(request, 'onlinecourse/exam_result.html', context)
+    return render(request, 'onlinecourse/exam_result_bootstrap.html', context)
