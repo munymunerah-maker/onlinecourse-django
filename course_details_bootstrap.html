@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ course.name }}</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2>{{ course.name }}</h2>
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">Lessons</h4>
+                <ul class="list-group">
+                    {% for lesson in course.lessons.all %}
+                        <li class="list-group-item">{{ lesson.title }}</li>
+                    {% empty %}
+                        <li class="list-group-item">No lessons available yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
